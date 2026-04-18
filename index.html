@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>عالم إسراء الخاص ✨</title>
+    <style>
+        :root {
+            --hot-pink: #ff85a2;
+            --glass: rgba(255, 255, 255, 0.2);
+            --glass-strong: rgba(255, 255, 255, 0.4);
+            --correct: #27ae60;
+            --wrong: #c0392b;
+            --text-dark: #5d0933;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(45deg, #fce4ec, #f8bbd0, #e1f5fe);
+            height: 100vh; margin: 0; display: flex; justify-content: center; align-items: center;
+            overflow: hidden; position: relative; color: var(--text-dark);
+        }
+
+        .bg-elements { position: absolute; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .heart { position: absolute; bottom: -10%; opacity: 0.5; animation: floatUp 6s infinite linear; }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        #game-container {
+            width: 95%; max-width: 600px; z-index: 10;
+            display: flex; flex-direction: column; gap: 15px; padding: 10px;
+        }
+
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 35px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        #feedback-message { font-weight: bold; min-height: 35px; margin-bottom: 5px; font-size: 1.1rem; }
+        .atab { color: var(--wrong); }
+        .praise { color: var(--correct); }
+
+        #options-container { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .option {
+            background: var(--glass-strong);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            padding: 16px 10px; border-radius: 25px;
+            color: var(--text-dark); font-weight: 600;
+            cursor: pointer; transition: 0.2s; font-size: 1rem; outline: none;
+        }
+
+        .option:active { transform: scale(0.92); }
+        .correct { background: var(--correct) !important; color: white !important; border:none; }
+        .wrong { background: var(--wrong) !important; color: white !important; border:none; }
+        .disabled { pointer-events: none; opacity: 0.7; }
+
+        #input-answer {
+            width: 100%; max-width: 300px; padding: 15px; border-radius: 25px; 
+            border: 2px solid var(--hot-pink); background: white;
+            margin: 15px auto; text-align: center; font-size: 1.1rem; outline: none;
+            display: block; color: #000;
+        }
+
+        .btn-action {
+            padding: 15px 45px; border-radius: 50px; border: none;
+            background: var(--hot-pink); color: white; font-weight: bold;
+            cursor: pointer; transition: 0.3s; box-shadow: 0 5px 15px rgba(255, 133, 162, 0.4);
+        }
+
+        #love-letter { 
+            font-style: italic; margin-top: 15px; display: none; 
+            color: #ad1457; line-height: 1.6; font-size: 1.1rem;
+            padding: 15px; border-top: 1px dashed var(--hot-pink);
+        }
+
+        #score-screen, #quiz-screen, #final-input-screen { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="bg-elements" id="bg-elements"></div>
+
+<div id="game-container">
+    <div id="welcome-screen" class="glass-panel">
+        <h1 style="color: #ad1457;">عالم إسراء الخاص ✨</h1>
+        <p>هل أنتِ مستعدة لاختبار تفاصيلنا الـ 40؟ ❤️</p>
+        <button class="btn-action" onclick="startGame()">ابدأ الرحلة ➔</button>
+    </div>
+
+    <div id="quiz-screen">
+        <div id="feedback-message"></div>
+        <div class="glass-panel" style="margin-bottom: 15px;">
+            <h2 id="questionText" style="margin:0; font-size:1.3rem;"></h2>
+        </div>
+        <div id="options-container"></div>
+    </div>
+
+    <div id="final-input-screen" class="glass-panel">
+        <h2 style="color: #ad1457;">التحدي الأخير (5 نقاط) 👑</h2>
+        <p>ما الذي كانت تخافه إسراء من قبل؟</p>
+        <input type="text" id="input-answer" placeholder="اكتبي الإجابة هنا..." autocomplete="off">
+        <p id="attempts-left" style="font-size: 0.9rem; color: var(--wrong);">المحاولات المتبقية: 6</p>
+        <button class="btn-action" onclick="checkFinalAnswer()">إرسال الجواب</button>
+    </div>
+
+    <div id="score-screen" class="glass-panel">
+        <h2>النتيجة النهائية ✨</h2>
+        <div style="font-size: 4rem; color: var(--hot-pink); margin: 10px 0;" id="final-score"></div>
+        <p id="rank-text" style="font-weight:bold;"></p>
+        <div id="love-letter">
+            "أنتِ لستِ مجرد شخص بالنسبة لي، أنتِ العالم كله. معرفتكِ بهذه التفاصيل تعني أنني أسكن فيكِ كما تسكنين فيّ." ❤️
+        </div>
+        <button class="btn-action" style="margin-top:20px;" onclick="location.reload()">إعادة 🔄</button>
+    </div>
+</div>
+
+<script>
+    const successAudio = new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_7302f39281.mp3');
+    const errorAudio = new Audio('https://cdn.pixabay.com/audio/2021/08/04/audio_0625032873.mp3');
+
+    const allQuestions = [
+        { q: "ما هو تاريخ ميلاد إسراء؟", options: ["19 أكتوبر 2010", "10 أكتوبر 2010", "19 أكتوبر 2011", "29 أكتوبر 2010"], correct: "19 أكتوبر 2010" },
+        { q: "ماذا تفعل إسراء فور شعورها بالوحدة؟", options: ["✍️ كتابة اليوميات", "📺 مشاهدة التلفاز", "😴 النوم العميق", "📱 تصفح الهاتف"], correct: "✍️ كتابة اليوميات" },
+        { q: "الشيء الذي تشغل به إسراء وقتها وتفجر فيه طاقتها؟", options: ["🗿 النحت", "🧵 التطريز", "🎭 التمثيل", "👗 تصميم الأزياء"], correct: "🗿 النحت" },
+        { q: "من هو الشخص الذي تحبه إسراء؟", options: ["🙈 إنه سري 🙈", "🤝 صديق قديم", "🚫 لا أحد", "⭐ شخص مشهور"], correct: "🙈 إنه سري 🙈" },
+        { q: "مع من تفضل إسراء قضاء وقت اللعب؟", options: ["👿 المغضوب عليه", "👨 محمد", "👯 صديقاتها", "🎲 عشوائي"], correct: "👿 المغضوب عليه" },
+        { q: "العمل المنزلي الذي تجد فيه إسراء متعتها الكبرى؟", options: ["🍳 الطبخ", "🧹 التنظيف", "🧺 كي الملابس", "🌳 ترتيب الحديقة"], correct: "🍳 الطبخ" },
+        { q: "ما هي أمنية إسراء لزوجها في المستقبل؟", options: ["👨‍🍳 أن تطبخ له بحب", "✈️ أن يسافر معها", "🎁 أن يشتري لها هدايا", "🏰 أن يبني لها قصراً"], correct: "👨‍🍳 أن تطبخ له بحب" },
+        { q: "رفيق الروح والقلب لإسراء في خلوتها؟", options: ["📖 قراءة القرآن", "📚 الروايات", "🎵 الموسيقى", "🎬 الأفلام"], correct: "📖 قراءة القرآن" },
+        { q: "ما هي اللعبة المفضلة والمقربة لقلب إسراء؟", options: ["🧸 نونوس", "🚗 سيارات", "⚽ كرة القدم", "👸 باربي"], correct: "🧸 نونوس" },
+        { q: "اللعبة التي تتحدى بها إسراء ذكاءها؟", options: ["🧩 سودوكو", "🃏 البوكر", "🎲 اللودو", "🔫 ببجي"], correct: "🧩 سودوكو" },
+        { q: "نوع الأحجار الكريمة الذي يخطف أنظار إسراء؟", options: ["💎 الألماس الأزرق", "💚 الزمرد الأخضر", "❤️ ياقوت أحمر", "⚪ اللؤلؤ"], correct: "💎 الألماس الأزرق" },
+        { q: "قطعة المجوهرات التي لا تكتمل أناقة إسراء بدونها؟", options: ["📿 سلسلة عقد", "💍 خاتم ذهب", "⌚ سوار فضي", "👂 أقراط الماس"], correct: "📿 سلسلة عقد" },
+        { q: "أي بلد يمثل وجهة الأحلام لإسراء؟", options: ["🇮🇹 إيطاليا", "🇫🇷 فرنسا", "🇹🇷 تركيا", "🇯🇵 اليابان"], correct: "🇮🇹 إيطاليا" },
+        { q: "النشاط الذي يمنح إسراء شعوراً بالحرية؟", options: ["✈️ السفر", "🛍️ التسوق", "🏠 الجلوس بالبيت", "💼 العمل"], correct: "✈️ السفر" },
+        { q: "الزهور التي تعبر عن رقة إسراء؟", options: ["🔔 زنبق الوادي", "🌼 الياسمين", "🌷 النرجس", "🌻 عباد الشمس"], correct: "🔔 زنبق الوادي" },
+        { q: "الهدية التي تعتبرها إسراء الأغلى والأبقى؟", options: ["🤲 الدعاء", "💍 المجوهرات", "🧴 العطور", "💵 المال"], correct: "🤲 الدعاء" },
+        { q: "ما هي السيارة المفضلة لـ إسراء؟", options: ["🏎️ أودي (Audi)", "🚗 مرسيدس", "🚙 بنتلي", "🚘 لكزس"], correct: "🏎️ أودي (Audi)" },
+        { q: "أي لون يمثل شخصية إسراء؟", options: ["💙 الأزرق", "💖 الوردي", "💜 البنفسجي", "🤍 الأبيض"], correct: "💙 الأزرق" },
+        { q: "ما هو اسم الابن الذي تحلم به؟", options: ["👶 ضرار", "👦 كنان", "🧒 إياد", "👱 فارس"], correct: "👶 ضرار" },
+        { q: "من تتابع إسراء بشغف؟", options: ["🎥 أنس أكشن", "🎮 أبو فلة", "✨ نور مار", "🎙️ باري تيوب"], correct: "🎥 أنس أكشن" },
+        { q: "ما هي الهواية التي تمارسها إسراء؟", options: ["🐎 الأحصنة", "🤸 الجمباز", "🩰 الباليه", "🎾 التنس"], correct: "🐎 الأحصنة" },
+        { q: "ما هو جليس إسراء في الليل؟", options: ["🌙 القمر", "⭐ النجوم", "🕯️ ضوء الشموع", "🌑 هدوء الليل"], correct: "🌙 القمر" },
+        { q: "ما هو اسم الابنة المفضل؟", options: ["👧 وتين", "👩 ليان", "🌸 ميرا", "🌻 جوري"], correct: "👧 وتين" },
+        { q: "أين تذهب لترتاح نفسياً؟", options: ["🌊 البحر", "🌲 الريف", "🏡 الحديقة", "🛍️ المول"], correct: "🌊 البحر" },
+        { q: "أكثر ما تخشاه إسراء؟", options: ["💔 مفارقة الأحبة", "📉 الفشل", "🤒 المرض", "⌛ المستقبل"], correct: "💔 مفارقة الأحبة" },
+        { q: "ماذا تتعلم حالياً بشغف؟", options: ["🗣️ اللغات", "💻 البرمجة", "📸 التصوير", "💄 المكياج"], correct: "🗣️ اللغات" },
+        { q: "مذاق الحلويات المفضل؟", options: ["🍋 حامضة", "🍫 شوكولاتة", "🍰 كريمية", "🍯 عسل"], correct: "🍋 حامضة" },
+        { q: "التوأم الذي تتمناه في المستقبل؟", options: ["👯 ضرار وميار", "👫 آدم وحواء", "👶 ليان وزيد", "👦 قصي وداني"], correct: "👯 ضرار وميار" },
+        { q: "الفن اليدوي الذي تتقنه وتبدع فيه؟", options: ["🧶 الكروشي", "🪡 الخياطة", "🎨 الرسم", "🏺 الصلصال"], correct: "🧶 الكروشي" },
+        { q: "أكثر تصرف يسعد قلبها؟", options: ["🫂 الأحضان", "💬 الكلمات", "👀 النظرات", "🎁 المفاجآت"], correct: "🫂 الأحضان" },
+        { q: "القائد التاريخي الذي تبجله؟", options: ["⚔️ خالد بن الوليد", "🛡️ صلاح الدين", "🐎 طارق بن زياد", "🕌 عقبة بن نافع"], correct: "⚔️ خالد بن الوليد" },
+        { q: "الصحابي الذي تقتدي به؟", options: ["⚖️ عمر بن الخطاب", "📖 أبو بكر", "🗡️ علي بن أبي طالب", "💰 عثمان"], correct: "⚖️ عمر بن الخطاب" },
+        { q: "لعبة تظهر ذكاءها الاستراتيجي؟", options: ["♟️ الشطرنج", "🎲 الدومينو", "🃏 الكارطة", "🏦 المونوبولي"], correct: "♟️ الشطرنج" },
+        { q: "نوع القصص الذي يجذبها؟", options: ["📜 التاريخ", "🧚 الخيال", "🧟 الرعب", "🕵️ البوليسية"], correct: "📜 التاريخ" },
+        { q: "الوصف الأدق لشخصيتها؟", options: ["😇 فتاة حنونة", "🧠 فتاة ذكية", "💪 فتاة قوية", "😂 فتاة مرحة"], correct: "😇 فتاة حنونة" },
+        { q: "المشروب الذي لا تمل منه؟", options: ["🥛 الحليب", "🍹 العصير", "☕ القهوة", "🍵 الشاي"], correct: "🥛 الحليب" },
+        { q: "الوجبة التي تطلبها دائماً؟", options: ["🌯 الشوارما", "🍕 البيتزا", "🥙 المحاجب", "🍲 الكسكسي"], correct: "🌯 الشوارما" },
+        { q: "العلم الذي تدرسه بفضول كبير؟", options: ["🔭 علم الفلك", "🧠 علم النفس", "🩺 الطب", "⚖️ الحقوق"], correct: "🔭 علم الفلك" }
+    ];
+
+    let currentIdx = 0; let score = 0; let questions = [];
+    let finalAttempts = 6;
+    const maxPossiblePoints = allQuestions.length + 5; 
+
+    function startGame() {
+        successAudio.play().then(() => successAudio.pause());
+        document.getElementById("welcome-screen").style.display = "none";
+        document.getElementById("quiz-screen").style.display = "block";
+        createHearts();
+        questions = [...allQuestions].sort(() => Math.random() - 0.5);
+        loadQuestion();
+    }
+
+    function createHearts() {
+        setInterval(() => {
+            const el = document.createElement('div');
+            el.innerHTML = ['🌸', '❤️', '✨'][Math.floor(Math.random() * 3)];
+            el.className = 'heart';
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.fontSize = (Math.random() * 15 + 15) + 'px';
+            document.getElementById('bg-elements').appendChild(el);
+            setTimeout(() => el.remove(), 6000);
+        }, 500);
+    }
+
+    function loadQuestion() {
+        document.getElementById("feedback-message").innerText = "";
+        const q = questions[currentIdx];
+        document.getElementById("questionText").innerText = q.q;
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+        [...q.options].sort(() => Math.random() - 0.5).forEach(opt => {
+            const btn = document.createElement("button");
+            btn.innerText = opt;
+            btn.className = "option";
+            btn.onclick = () => checkAnswer(opt, btn);
+            container.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selected, btn) {
+        const q = questions[currentIdx];
+        const allBtns = document.querySelectorAll(".option");
+        allBtns.forEach(b => b.classList.add("disabled"));
+        const fb = document.getElementById("feedback-message");
+
+        if (selected === q.correct) {
+            score++;
+            btn.classList.add("correct");
+            successAudio.currentTime = 0; successAudio.play();
+            fb.innerText = "أحسنتِ! ✨"; fb.className = "praise";
+        } else {
+            if (navigator.vibrate) navigator.vibrate(200);
+            errorAudio.currentTime = 0; errorAudio.play();
+            fb.innerText = "ركزي أكثر.. 💔"; fb.className = "atab";
+            allBtns.forEach(b => {
+                if (b.innerText === q.correct) b.classList.add("correct");
+                else if (b.innerText === selected) b.classList.add("wrong");
+            });
+        }
+        setTimeout(() => {
+            currentIdx++;
+            if (currentIdx < questions.length) loadQuestion();
+            else startFinalChallenge();
+        }, 1500);
+    }
+
+    function startFinalChallenge() {
+        document.getElementById("quiz-screen").style.display = "none";
+        document.getElementById("final-input-screen").style.display = "block";
+    }
+
+    function checkFinalAnswer() {
+        const val = document.getElementById("input-answer").value.trim().toLowerCase();
+        // يقبل: وائل، وايل، wael
+        if (val === "وائل" || val === "وايل" || val === "wael") { 
+            score += 5; 
+            successAudio.currentTime = 0; successAudio.play();
+            showResults(); 
+        } else {
+            finalAttempts--;
+            errorAudio.currentTime = 0; errorAudio.play();
+            if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+            document.getElementById("attempts-left").innerText = `المحاولات المتبقية: ${finalAttempts}`;
+            if (finalAttempts <= 0) { showResults(); }
+            else { alert("الإجابة خاطئة.. حاولي مجدداً!"); }
+        }
+    }
+
+    function showResults() {
+        document.getElementById("final-input-screen").style.display = "none";
+        document.getElementById("score-screen").style.display = "block";
+        const p = Math.round((score / maxPossiblePoints) * 100);
+        document.getElementById("final-score").innerText = p + "%";
+        document.getElementById("rank-text").innerText = p >= 80 ? "خبير في تفاصيل قلبي 👑" : "بداية جميلة لرحلة أعمق ✨";
+        if(p >= 80) document.getElementById("love-letter").style.display = "block";
+    }
+</script>
+</body>
+</html>
